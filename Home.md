@@ -13,6 +13,9 @@ XRAD consists of several packages:
 - XRADDicom;
 - XRADDicomGUI.
 
+For library sources documentation, the primary language is Russian, the secondary language is
+English.
+
 
 
 # XRADBasic #
