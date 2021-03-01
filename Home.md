@@ -48,6 +48,15 @@ signal processing algorithm parameter adjustment etc.
 
 It contains startup code for GUI application.
 
+This library is not aimed at providing flexible and reach GUI means for constructing sophisticated
+UI. On the contrast, it provides minimal but convenient and sufficiently reach enough interface for
+vizualization and analysis of digital signals and images and for setting up and adjusting data
+processing algorithm parameters.
+It is designed as an intermediate layer between data processing application and a GUI library used
+(currently, Qt), it isolates the application from percularities of the GUI library.
+The library design allows changing if necessary base GUI library without changing interface
+provided for applications.
+
 This library depends on XRADBasic, XRADSystem, Qt and Qwt.
 
 
