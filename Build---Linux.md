@@ -1,4 +1,4 @@
-XRAD Build under Linux
+**XRAD Build under Linux**
 
 # Prerequisites #
 
@@ -117,8 +117,8 @@ the "XRAD_" prefix.
     use XRAD libraries in many projects by using one common directory for building XRAD libraries
     for all projects. Then, set this option to ON and specify `XRAD_BuildDir`.
 
-- `XRAD_BuildDir`. Only if `XRAD_Use_Common_BuildDir=ON`. Specify build directory for XRAD library
-    that can be shared with other projectes that use XRAD.
+- `XRAD_BuildDir`. Only if `XRAD_Use_Common_BuildDir=ON`. Specify a build directory for XRAD
+    libraries shared with several projects that use XRAD.
 
 - `XRAD_Build_<library name>` (ON/OFF). Whether to build the specified XRAD library. The recommended
     value if ON. Specify OFF to skip building the library.
