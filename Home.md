@@ -77,3 +77,10 @@ This library depends on XRADBasic, XRADSystem, DCMTK and OpenJPEG.
 XRADDicomGUI is a library that contains GUI facilities for handling data in DICOM format.
 
 This library depends on XRADBasic, XRADSystem, XRADGUI, XRADDicom and DCMTK.
+
+
+
+# Build Instructions #
+
+- Build instructions for Linux: [[Build - Linux]]
+- Build instructions for Windows: TODO
