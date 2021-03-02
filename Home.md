@@ -23,7 +23,7 @@ English.
 XRADBasic is a library that contains math facilities and data containers for signal and image
 processing.
 
-This library doesn't have external dependencies.
+This library depends on VLD (Windows only).
 
 
 
