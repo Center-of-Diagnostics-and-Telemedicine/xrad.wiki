@@ -82,5 +82,5 @@ This library depends on XRADBasic, XRADSystem, XRADGUI, XRADDicom and DCMTK.
 
 # Build Instructions #
 
-- Build instructions for Linux: [[Build - Linux]]
+- [[XRAD Build under Linux]]
 - Build instructions for Windows: TODO
