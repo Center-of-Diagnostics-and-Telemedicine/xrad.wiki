@@ -1,0 +1,128 @@
+XRAD Build under Linux
+
+# Prerequisites #
+
+Current version of XRAD has been tested in the following configuration:
+
+- OS: Ubuntu 18.04
+- GCC: version 9.2.1
+- CMake: version 3.10.2
+- Third party libraries:
+    - Qt: version 5.9.5 (OpenSource) - for GUI modules
+    - Qwt: version 6.1.2 - for GUI modules
+    - DCMTK: version 3.6.2 (with OpenSSL 1.1.0f, ZLib 1.2.11) - for DICOM modules
+    - OpenJPEG: version 2.2.0 - for DICOM modules
+
+
+
+# CMake Project #
+
+The XRAD libraries are configured as static libraries (archives).
+
+They are not configured for build-install-and-use. They are configured to be added in the
+build chain of the application project and to be build together with the application.
+
+To use XRAD library include XRAD CMake project in the application project like in the following
+example.
+
+Let we have a base "project group" directory with a project ("MyProject") in a subdirectory of it.
+
+Base directory ("project group") CMakeLists.txt will look like this:
+
+~~~~
+cmake_minimum_required (VERSION 3.8)
+
+... MyProjectGroup options if required
+
+# Setup XRAD base directory.
+set(XRAD_Root $ENV{XRADRoot} CACHE PATH "XRAD library sources directory.")
+if("${XRAD_Root}" STREQUAL "")
+        message(FATAL_ERROR "Please, specify XRAD library sources directory (XRAD_Root).")
+endif()
+
+# Setup XRAD project options.
+include("${XRAD_Root}/CMake/Project.cmake")
+
+# Add my project group projects.
+add_subdirectory("MyProject")
+
+# Finalize XRAD setup - after adding group projects.
+xrad_add_xrad_project()
+~~~~
+
+MyProject CMakeLists.txt (from the "MyProject" subdirectory) will look as follows:
+
+~~~~
+cmake_minimum_required(VERSION 3.8)
+
+# Let's introduce the Project variable to simplify references to MyProject.
+set(Project "MyProject")
+project(${Project} LANGUAGES CXX)
+
+# Setup XRAD base directory.
+# This variable would be inherited from the parent CMakeLists.txt.
+# But let's duplicate it setup here because it's important.
+set(XRAD_Root $ENV{XRADRoot} CACHE PATH "XRAD library sources directory.")
+if("${XRAD_Root}" STREQUAL "")
+        message(FATAL_ERROR "Please, specify XRAD library sources directory (XRAD_Root).")
+endif()
+
+# Include required XRAD libraries. Here we use XRADGUI, XRADDicomGUI.
+# Other options: XRADConsoleUI, XRADDicom (if no GUI is required).
+# The dependencies of these libraries (like XRADBasic for XRADGUI) are added automatically.
+include(${XRAD_Root}/XRADGUI/CMake/Package.cmake)
+include(${XRAD_Root}/XRADDicomGUI/CMake/Package.cmake)
+
+... MyProject build rules
+
+# For XRADGUI you should add ${XRADGUI_ExecutableOptions} to the executable.
+# For console appliations you don't need to add special options.
+add_executable(${Project} ${XRADGUI_ExecutableOptions} ...MyProjectSources...)
+
+# Add include directories of XRAD to your project.
+target_include_directories(${Project} PRIVATE ${XRAD_IncludeDir})
+
+# Add library dependencies. They are collected in <XRAD module name>_Libraries variables.
+# They contain transitive dependencies as well (like XRADBasic for XRADGUI), you don't need to
+# specify them.
+target_link_libraries(${Project}
+        ${XRADDicomGUI_Libraries}
+        ${XRADGUI_Libraries}
+        )
+# And add target dependencies for correct build order. Target names for XRAD libraries correspond
+# library names.
+xrad_add_dependencies(${Project} "XRADDicomGUI;XRADGUI")
+~~~~
+
+
+
+# CMake Build #
+
+First, you should install or build required third party libraries:
+
+- Qt, Qwt — for XRADGUI, XRADDicomGUI libraries
+- DCMTK, OpenJPEG — for XRADDicom, XRADDicomGUI libraries
+
+You aren't required to install third party libraries if you don't use the listed XRAD libraries in
+your project.
+
+On configure step of CMake you will need to specify XRAD variables. XRAD variable names start with
+the "XRAD_" prefix.
+
+- `XRAD_Root`. The directory where the XRAD sources are located.
+
+- `XRAD_ThirdParty`. The directory where third party libraries are installed (if they are required).
+
+- `XRAD_Use_Common_BuildDir` (ON/OFF). The recommended value is OFF. You can save disk space if you
+    use XRAD libraries in many projects by using one common directory for building XRAD libraries
+    for all projects. Then, set this option to ON and specify `XRAD_BuildDir`.
+
+- `XRAD_BuildDir`. Only if `XRAD_Use_Common_BuildDir=ON`. Specify build directory for XRAD library
+    that can be shared with other projectes that use XRAD.
+
+- `XRAD_Build_<library name>` (ON/OFF). Whether to build the specified XRAD library. The recommended
+    value if ON. Specify OFF to skip building the library.
+
+- `XRAD_ReleaseStripSymbols` (ON/OFF). This is an experimental option. If set to ON, it instructs
+    linker to strip all symbols from executables in Release configurations. This option affects
+    global CMake flags.
